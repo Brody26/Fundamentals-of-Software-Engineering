@@ -1,3 +1,4 @@
+import json
 import requests
 from bs4 import BeautifulSoup
 
@@ -9,16 +10,14 @@ headers = {
    "User-Agent": st_useragent
 }
 
-req = requests.get("https://catalog.onliner.by/dram?dramkit%5B0%5D=ddr4dimm&dramkit%5B1%5D=regddr4dimm&dramkit%5B2%5D=ddr4sodimm&dramkit%5B3%5D=ddr4sodreg&dramkit%5Boperation%5D=union", headers)
+req = requests.get("https://catalog.onliner.by/dram?dramkit%5B0%5D=ddr4dimm&dramkit%5B1%5D=regddr4dimm&dramkit%5B2%5D=ddr4sodimm&dramkit%5B3%5D=ddr4sodreg&dramkit%5Boperation%5D=union", headers=headers)
 src = req.text
-print(src)
 
-# soup = BeautifulSoup(src, 'lxml')
-# title = soup.find_all("script", type="application/ld+json")
-# print(title)
-#
-# prices = []
+soup = BeautifulSoup(src, 'lxml')
+title = soup.find_all("script", type="application/ld+json")
+script = json.loads(title[0].text)
+for item in range(len(script["itemListElement"])):
+   if '8GB' in script["itemListElement"][item]['item']['name'] or '8ГБ' in script["itemListElement"][item]['item']['name']:
+      print(f'{script["itemListElement"][item]['item']['name']}  {script["itemListElement"][item]['item']['offers']['price']}')
 
-#
-# for script in title:
-#    print(type(script))
+prices = []
