@@ -10,14 +10,22 @@ headers = {
    "User-Agent": st_useragent
 }
 
-req = requests.get("https://catalog.onliner.by/dram?dramkit%5B0%5D=ddr4dimm&dramkit%5B1%5D=regddr4dimm&dramkit%5B2%5D=ddr4sodimm&dramkit%5B3%5D=ddr4sodreg&dramkit%5Boperation%5D=union", headers=headers)
-src = req.text
-
-soup = BeautifulSoup(src, 'lxml')
-title = soup.find_all("script", type="application/ld+json")
-script = json.loads(title[0].text)
-for item in range(len(script["itemListElement"])):
-   if '8GB' in script["itemListElement"][item]['item']['name'] or '8ГБ' in script["itemListElement"][item]['item']['name']:
-      print(f'{script["itemListElement"][item]['item']['name']}  {script["itemListElement"][item]['item']['offers']['price']}')
-
 prices = []
+
+i = 1
+while i != 206:
+   req = requests.get(f"https://catalog.onliner.by/dram?page={i}", headers=headers)
+   src = req.text
+   print(f'Номер страницы: {i}')
+   soup = BeautifulSoup(src, 'lxml')
+   title = soup.find_all("script", type="application/ld+json")
+   script = json.loads(title[0].text)
+   for item in range(len(script["itemListElement"])):
+      if 'DDR4' in script["itemListElement"][item]['item']['description']:
+         if '1 ГБ' in script["itemListElement"][item]['item']['description']:
+            prices.append(f'{script["itemListElement"][item]['item']['name']}: {script["itemListElement"][item]['item']['offers']['url']}')
+   i += 1
+
+print(prices)
+# https://catalog.onliner.by/dram?page=1
+# f"https://catalog.onliner.by/dram?dramkit%5B0%5D=ddr4dimm&dramkit%5B1%5D=regddr4dimm&dramkit%5B2%5D=ddr4sodimm&dramkit%5B3%5D=ddr4sodreg&dramkit%5Boperation%5D=union&page={i}"
