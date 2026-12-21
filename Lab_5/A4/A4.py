@@ -1,5 +1,4 @@
 def decode_rle(text: str):
-    """Разворачивает RLE-кодирование (цифра перед символом -> повтор символа)."""
     result = []
     repeat_count = 0
 
@@ -17,8 +16,7 @@ def decode_rle(text: str):
     return ''.join(result)
 
 
-def load_sequences(filename: str) -> dict:
-    """Читает файл sequences в словарь с ключами '001', '002', ..."""
+def load_sequences(filename: str):
     with open(filename, 'r') as file:
         lines = [line for line in file.read().splitlines() if line.strip()]
 
@@ -34,7 +32,6 @@ def load_sequences(filename: str) -> dict:
 
 
 def find_sequence_by_protein(sequences: dict, protein_name: str):
-    """Возвращает цепочку аминокислот по точному названию белка или None."""
     for record in sequences.values():
         if record['protein'] == protein_name:
             return record['sequence']
@@ -42,7 +39,6 @@ def find_sequence_by_protein(sequences: dict, protein_name: str):
 
 
 def search_sequence(sequences: dict, query: str):
-    """Ищет подстроку во всех белках и возвращает список пар (organism, protein)."""
     decoded_query = decode_rle(query)
     matches = []
 
@@ -54,7 +50,6 @@ def search_sequence(sequences: dict, query: str):
 
 
 def calc_diff(sequences: dict, protein_pair: list[str]):
-    """Считает количество различающихся аминокислот между двумя белками."""
     found_sequences = []
     missing_proteins = []
 
@@ -77,7 +72,6 @@ def calc_diff(sequences: dict, protein_pair: list[str]):
 
 
 def calc_mode(sequences: dict, protein_name: str):
-    """Находит самую частую аминокислоту; при равенстве — первую по алфавиту."""
     seq = find_sequence_by_protein(sequences, protein_name)
     if seq is None:
         return f"MISSING: {protein_name}"
